@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>世界杯看球日历（朋克养生版）</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  background: #fff;
+  color: #1a1a1a;
+  max-width: 430px;
+  margin: 0 auto;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
+
+.header {
+  text-align: center;
+  padding: 32px 20px 24px;
+  border-bottom: 1px solid #eee;
+}
+
+.header h1 {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.header .subtitle {
+  font-size: 14px;
+  color: #666;
+  margin-top: 4px;
+  font-weight: 400;
+}
+
+.legend {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #eee;
+  font-size: 12px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.dot-night { background: #1a1a1a; }
+.dot-early { background: #888; }
+.dot-fish { background: #ccc; }
+
+.week-container {
+  flex: 1;
+  display: none;
+  flex-direction: column;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.week-container.active {
+  display: flex;
+}
+
+.week-title {
+  font-size: 13px;
+  color: #999;
+  margin-bottom: 16px;
+  text-align: center;
+  font-weight: 500;
+}
+
+.day-section {
+  margin-bottom: 20px;
+}
+
+.day-header {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1a1a1a;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #f0f0f0;
+  margin-bottom: 10px;
+}
+
+.match-card {
+  display: flex;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid #f8f8f8;
+}
+
+.match-card:last-child {
+  border-bottom: none;
+}
+
+.match-time {
+  width: 52px;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.match-time.night { color: #1a1a1a; }
+.match-time.early { color: #555; }
+.match-time.fish { color: #999; }
+
+.match-tag {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  margin-right: 8px;
+  flex-shrink: 0;
+  font-weight: 500;
+}
+
+.tag-night { background: #1a1a1a; color: #fff; }
+.tag-early { background: #ffde59; color: #333; }
+.tag-fish { background: #7ed957; color: #fff; }
+
+.match-teams {
+  flex: 1;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.match-group {
+  font-size: 11px;
+  color: #bbb;
+  margin-left: 8px;
+  flex-shrink: 0;
+}
+
+.match-badge {
+  font-size: 10px;
+  color: #e63946;
+  font-weight: 600;
+  margin-left: 4px;
+}
+
+.footer {
+  padding: 16px 20px;
+  border-top: 1px solid #eee;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.page-btn {
+  padding: 10px 20px;
+  font-size: 13px;
+  font-weight: 500;
+  border: 1px solid #ddd;
+  background: #fff;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: #1a1a1a;
+}
+
+.page-btn:active {
+  background: #f5f5f5;
+}
+
+.page-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.page-indicator {
+  font-size: 12px;
+  color: #999;
+}
+
+.empty-day {
+  font-size: 13px;
+  color: #ccc;
+  text-align: center;
+  padding: 20px 0;
+}
+
+.info-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 20px 0;
+}
+
+.info-block {
+  text-align: center;
+  padding: 24px 16px;
+  border: 1px solid #f0f0f0;
+  border-radius: 12px;
+}
+
+.info-icon {
+  font-size: 32px;
+  margin-bottom: 8px;
+}
+
+.info-label {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.info-desc {
+  font-size: 14px;
+  color: #333;
+  font-weight: 500;
+}
+
+.info-note {
+  font-size: 12px;
+  color: #999;
+  margin-top: 4px;
+}
+
+.info-footer {
+  text-align: center;
+  font-size: 13px;
+  color: #999;
+  padding-top: 12px;
+  border-top: 1px solid #f0f0f0;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>⚽ 世界杯看球日历</h1>
+  <div class="subtitle">（朋克养生版）</div>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot dot-night"></div>🌙 熬夜场</div>
+  <div class="legend-item"><div class="legend-dot dot-early"></div>⏰ 早起场</div>
+  <div class="legend-item"><div class="legend-dot dot-fish"></div>🐟 摸鱼场</div>
+</div>
+
+<div id="weeks-wrapper"></div>
+
+<div class="footer">
+  <button class="page-btn" id="prev-btn" onclick="prevWeek()">← 上一周</button>
+  <span class="page-indicator" id="page-indicator"></span>
+  <button class="page-btn" id="next-btn" onclick="nextWeek()">下一周 →</button>
+</div>
+
+<script>
+// All group stage matches with Beijing time
+const matches = [
+  // A组
+  { date: "2026-06-12", time: "03:00", home: "🇿🇦 南非", away: "🇲🇽 墨西哥", group: "A组", badge: "开幕战" },
+  { date: "2026-06-13", time: "10:00", home: "🇨🇿 捷克", away: "🇰🇷 韩国", group: "A组" },
+  { date: "2026-06-19", time: "00:00", home: "🇿🇦 南非", away: "🇨🇿 捷克", group: "A组" },
+  { date: "2026-06-20", time: "09:00", home: "🇰🇷 韩国", away: "🇲🇽 墨西哥", group: "A组" },
+  { date: "2026-06-26", time: "09:00", home: "🇰🇷 韩国", away: "🇿🇦 南非", group: "A组" },
+  { date: "2026-06-26", time: "09:00", home: "🇲🇽 墨西哥", away: "🇨🇿 捷克", group: "A组" },
+  // B组
+  { date: "2026-06-13", time: "03:00", home: "🇧🇦 波黑", away: "🇨🇦 加拿大", group: "B组" },
+  { date: "2026-06-14", time: "03:00", home: "🇨🇭 瑞士", away: "🇶🇦 卡塔尔", group: "B组" },
+  { date: "2026-06-19", time: "03:00", home: "🇧🇦 波黑", away: "🇨🇭 瑞士", group: "B组" },
+  { date: "2026-06-19", time: "06:00", home: "🇶🇦 卡塔尔", away: "🇨🇦 加拿大", group: "B组" },
+  { date: "2026-06-25", time: "03:00", home: "🇨🇦 加拿大", away: "🇨🇭 瑞士", group: "B组" },
+  { date: "2026-06-25", time: "03:00", home: "🇶🇦 卡塔尔", away: "🇧🇦 波黑", group: "B组" },
+  // C组
+  { date: "2026-06-14", time: "06:00", home: "🇲🇦 摩洛哥", away: "🇧🇷 巴西", group: "C组" },
+  { date: "2026-06-15", time: "09:00", home: "🏴󠁧󠁢󠁳󠁣󠁴󠁿 苏格兰", away: "🇭🇹 海地", group: "C组" },
+  { date: "2026-06-20", time: "06:00", home: "🇲🇦 摩洛哥", away: "🏴󠁧󠁢󠁳󠁣󠁴󠁿 苏格兰", group: "C组" },
+  { date: "2026-06-21", time: "08:30", home: "🇭🇹 海地", away: "🇧🇷 巴西", group: "C组" },
+  { date: "2026-06-25", time: "06:00", home: "🇧🇷 巴西", away: "🏴󠁧󠁢󠁳󠁣󠁴󠁿 苏格兰", group: "C组" },
+  { date: "2026-06-25", time: "06:00", home: "🇭🇹 海地", away: "🇲🇦 摩洛哥", group: "C组" },
+  // D组
+  { date: "2026-06-14", time: "09:00", home: "🇵🇾 巴拉圭", away: "🇺🇸 美国", group: "D组" },
+  { date: "2026-06-14", time: "12:00", home: "🇹🇷 土耳其", away: "🇦🇺 澳大利亚", group: "D组" },
+  { date: "2026-06-20", time: "03:00", home: "🇦🇺 澳大利亚", away: "🇺🇸 美国", group: "D组" },
+  { date: "2026-06-21", time: "11:00", home: "🇵🇾 巴拉圭", away: "🇹🇷 土耳其", group: "D组" },
+  { date: "2026-06-27", time: "10:00", home: "🇺🇸 美国", away: "🇹🇷 土耳其", group: "D组" },
+  { date: "2026-06-27", time: "10:00", home: "🇦🇺 澳大利亚", away: "🇵🇾 巴拉圭", group: "D组" },
+  // E组
+  { date: "2026-06-15", time: "01:00", home: "🇨🇼 库拉索", away: "🇩🇪 德国", group: "E组" },
+  { date: "2026-06-15", time: "07:00", home: "🇪🇨 厄瓜多尔", away: "🇨🇮 科特迪瓦", group: "E组" },
+  { date: "2026-06-21", time: "04:00", home: "🇨🇮 科特迪瓦", away: "🇩🇪 德国", group: "E组" },
+  { date: "2026-06-22", time: "08:00", home: "🇨🇼 库拉索", away: "🇪🇨 厄瓜多尔", group: "E组" },
+  { date: "2026-06-26", time: "04:00", home: "🇩🇪 德国", away: "🇪🇨 厄瓜多尔", group: "E组" },
+  { date: "2026-06-26", time: "04:00", home: "🇨🇮 科特迪瓦", away: "🇨🇼 库拉索", group: "E组" },
+  // F组
+  { date: "2026-06-15", time: "04:00", home: "🇯🇵 日本", away: "🇳🇱 荷兰", group: "F组" },
+  { date: "2026-06-16", time: "10:00", home: "🇹🇳 突尼斯", away: "🇸🇪 瑞典", group: "F组" },
+  { date: "2026-06-21", time: "01:00", home: "🇸🇪 瑞典", away: "🇳🇱 荷兰", group: "F组" },
+  { date: "2026-06-21", time: "12:00", home: "🇯🇵 日本", away: "🇹🇳 突尼斯", group: "F组" },
+  { date: "2026-06-26", time: "07:00", home: "🇳🇱 荷兰", away: "🇹🇳 突尼斯", group: "F组" },
+  { date: "2026-06-26", time: "07:00", home: "🇸🇪 瑞典", away: "🇯🇵 日本", group: "F组" },
+  // G组
+  { date: "2026-06-16", time: "03:00", home: "🇪🇬 埃及", away: "🇧🇪 比利时", group: "G组" },
+  { date: "2026-06-17", time: "09:00", home: "🇳🇿 新西兰", away: "🇮🇷 伊朗", group: "G组" },
+  { date: "2026-06-22", time: "03:00", home: "🇮🇷 伊朗", away: "🇧🇪 比利时", group: "G组" },
+  { date: "2026-06-23", time: "09:00", home: "🇪🇬 埃及", away: "🇳🇿 新西兰", group: "G组" },
+  { date: "2026-06-28", time: "11:00", home: "🇧🇪 比利时", away: "🇳🇿 新西兰", group: "G组" },
+  { date: "2026-06-28", time: "11:00", home: "🇮🇷 伊朗", away: "🇪🇬 埃及", group: "G组" },
+  // H组
+  { date: "2026-06-16", time: "00:00", home: "🇨🇻 佛得角", away: "🇪🇸 西班牙", group: "H组" },
+  { date: "2026-06-16", time: "06:00", home: "🇺🇾 乌拉圭", away: "🇸🇦 沙特阿拉伯", group: "H组" },
+  { date: "2026-06-22", time: "00:00", home: "🇸🇦 沙特阿拉伯", away: "🇪🇸 西班牙", group: "H组" },
+  { date: "2026-06-22", time: "06:00", home: "🇨🇻 佛得角", away: "🇺🇾 乌拉圭", group: "H组" },
+  { date: "2026-06-28", time: "08:00", home: "🇪🇸 西班牙", away: "🇺🇾 乌拉圭", group: "H组" },
+  { date: "2026-06-28", time: "08:00", home: "🇸🇦 沙特阿拉伯", away: "🇨🇻 佛得角", group: "H组" },
+  // I组
+  { date: "2026-06-17", time: "03:00", home: "🇸🇳 塞内加尔", away: "🇫🇷 法国", group: "I组" },
+  { date: "2026-06-17", time: "06:00", home: "🇳🇴 挪威", away: "🇮🇶 伊拉克", group: "I组" },
+  { date: "2026-06-23", time: "05:00", home: "🇮🇶 伊拉克", away: "🇫🇷 法国", group: "I组" },
+  { date: "2026-06-24", time: "08:00", home: "🇸🇳 塞内加尔", away: "🇳🇴 挪威", group: "I组" },
+  { date: "2026-06-27", time: "03:00", home: "🇫🇷 法国", away: "🇳🇴 挪威", group: "I组" },
+  { date: "2026-06-27", time: "03:00", home: "🇮🇶 伊拉克", away: "🇸🇳 塞内加尔", group: "I组" },
+  // J组
+  { date: "2026-06-18", time: "09:00", home: "🇩🇿 阿尔及利亚", away: "🇦🇷 阿根廷", group: "J组" },
+  { date: "2026-06-17", time: "12:00", home: "🇯🇴 约旦", away: "🇦🇹 奥地利", group: "J组" },
+  { date: "2026-06-23", time: "01:00", home: "🇦🇹 奥地利", away: "🇦🇷 阿根廷", group: "J组" },
+  { date: "2026-06-24", time: "11:00", home: "🇩🇿 阿尔及利亚", away: "🇯🇴 约旦", group: "J组" },
+  { date: "2026-06-29", time: "10:00", home: "🇦🇹 奥地利", away: "🇩🇿 阿尔及利亚", group: "J组" },
+  { date: "2026-06-29", time: "10:00", home: "🇦🇷 阿根廷", away: "🇯🇴 约旦", group: "J组" },
+  // K组
+  { date: "2026-06-18", time: "01:00", home: "🇨🇩 民主刚果", away: "🇵🇹 葡萄牙", group: "K组" },
+  { date: "2026-06-19", time: "10:00", home: "🇨🇴 哥伦比亚", away: "🇺🇿 乌兹别克斯坦", group: "K组" },
+  { date: "2026-06-24", time: "01:00", home: "🇺🇿 乌兹别克斯坦", away: "🇵🇹 葡萄牙", group: "K组" },
+  { date: "2026-06-25", time: "10:00", home: "🇨🇩 民主刚果", away: "🇨🇴 哥伦比亚", group: "K组" },
+  { date: "2026-06-28", time: "07:30", home: "🇵🇹 葡萄牙", away: "🇨🇴 哥伦比亚", group: "K组" },
+  { date: "2026-06-28", time: "07:30", home: "🇺🇿 乌兹别克斯坦", away: "🇨🇩 民主刚果", group: "K组" },
+  // L组
+  { date: "2026-06-18", time: "04:00", home: "🇭🇷 克罗地亚", away: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 英格兰", group: "L组" },
+  { date: "2026-06-18", time: "07:00", home: "🇵🇦 巴拿马", away: "🇬🇭 加纳", group: "L组" },
+  { date: "2026-06-24", time: "04:00", home: "🇬🇭 加纳", away: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 英格兰", group: "L组" },
+  { date: "2026-06-24", time: "07:00", home: "🇭🇷 克罗地亚", away: "🇵🇦 巴拿马", group: "L组" },
+  { date: "2026-06-28", time: "05:00", home: "🇬🇭 加纳", away: "🇭🇷 克罗地亚", group: "L组" },
+  { date: "2026-06-28", time: "05:00", home: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 英格兰", away: "🇵🇦 巴拿马", group: "L组" },
+];
+
+// Classify matches
+function classify(time) {
+  const h = parseInt(time.split(":")[0]);
+  const m = parseInt(time.split(":")[1]);
+  const totalMin = h * 60 + m;
+  if (totalMin >= 0 && totalMin < 360) return "night";    // 00:00 - 05:59
+  if (totalMin >= 360 && totalMin < 510) return "early";  // 06:00 - 08:29
+  return "fish"; // 08:30+
+}
+
+function getTagLabel(type) {
+  if (type === "night") return "🌙 熬夜";
+  if (type === "early") return "⏰ 早起";
+  return "🐟 摸鱼";
+}
+
+function getTagClass(type) {
+  if (type === "night") return "tag-night";
+  if (type === "early") return "tag-early";
+  return "tag-fish";
+}
+
+// Group matches by week
+// Week 1: Jun 12 (Thu) - Jun 15 (Sun)
+// Week 2: Jun 16 (Mon) - Jun 22 (Sun)
+// Week 3: Jun 23 (Mon) - Jun 29 (Sun)
+const weeks = [
+  { label: "第1周 · 6月12日 - 6月15日", start: "2026-06-12", end: "2026-06-15" },
+  { label: "第2周 · 6月16日 - 6月22日", start: "2026-06-16", end: "2026-06-22" },
+  { label: "第3周 · 6月23日 - 6月29日", start: "2026-06-23", end: "2026-06-29" },
+  { label: "说明", type: "info" },
+];
+
+const dayNames = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+
+function getMatchesForWeek(weekIdx) {
+  const week = weeks[weekIdx];
+  return matches.filter(m => m.date >= week.start && m.date <= week.end)
+    .sort((a, b) => a.date === b.date ? a.time.localeCompare(b.time) : a.date.localeCompare(b.date));
+}
+
+function groupByDate(matchList) {
+  const groups = {};
+  matchList.forEach(m => {
+    if (!groups[m.date]) groups[m.date] = [];
+    groups[m.date].push(m);
+  });
+  return groups;
+}
+
+function formatDateHeader(dateStr) {
+  const d = new Date(dateStr + "T00:00:00+08:00");
+  const month = d.getMonth() + 1;
+  const day = d.getDate();
+  const dayName = dayNames[d.getDay()];
+  return `${month}月${day}日 ${dayName}`;
+}
+
+function renderWeeks() {
+  const wrapper = document.getElementById("weeks-wrapper");
+  wrapper.innerHTML = "";
+
+  weeks.forEach((week, idx) => {
+    const container = document.createElement("div");
+    container.className = "week-container" + (idx === 0 ? " active" : "");
+    container.id = "week-" + idx;
+
+    // Info page
+    if (week.type === "info") {
+      container.innerHTML = `
+        <div class="week-title">${week.label}</div>
+        <div class="info-page">
+          <div class="info-block">
+            <div class="info-icon">🌙</div>
+            <div class="info-label">熬夜场</div>
+            <div class="info-desc">北京时间 00:00 – 05:59</div>
+            <div class="info-note">半夜到凌晨，纯靠意志力撑着看完</div>
+          </div>
+          <div class="info-block">
+            <div class="info-icon">⏰</div>
+            <div class="info-label">早起场</div>
+            <div class="info-desc">北京时间 06:00 – 08:29</div>
+            <div class="info-note">闹钟调早，睁开眼就是比赛</div>
+          </div>
+          <div class="info-block">
+            <div class="info-icon">🐟</div>
+            <div class="info-label">摸鱼场</div>
+            <div class="info-desc">北京时间 08:30 及以后</div>
+            <div class="info-note">上班时间，打开手机假装在回消息</div>
+          </div>
+          <div class="info-footer">⚽ 祝你熬夜不猝死，早起不迟到，摸鱼不被抓。</div>
+        </div>
+      `;
+      wrapper.appendChild(container);
+      return;
+    }
+
+    let html = `<div class="week-title">${week.label}</div>`;
+
+    const weekMatches = getMatchesForWeek(idx);
+    const byDate = groupByDate(weekMatches);
+    const dates = Object.keys(byDate).sort();
+
+    dates.forEach(date => {
+      html += `<div class="day-section">`;
+      html += `<div class="day-header">${formatDateHeader(date)}</div>`;
+
+      byDate[date].forEach(m => {
+        const type = classify(m.time);
+        html += `
+          <div class="match-card">
+            <div class="match-time ${type}">${m.time}</div>
+            <div class="match-tag ${getTagClass(type)}">${getTagLabel(type)}</div>
+            <div class="match-teams">${m.home} vs ${m.away}${m.badge ? `<span class="match-badge">${m.badge}</span>` : ""}</div>
+            <div class="match-group">${m.group}</div>
+          </div>
+        `;
+      });
+
+      html += `</div>`;
+    });
+
+    container.innerHTML = html;
+    wrapper.appendChild(container);
+  });
+}
+
+let currentWeek = 0;
+
+function updateNav() {
+  document.getElementById("prev-btn").disabled = currentWeek === 0;
+  document.getElementById("next-btn").disabled = currentWeek === weeks.length - 1;
+  document.getElementById("page-indicator").textContent = `${currentWeek + 1} / ${weeks.length}`;
+}
+
+function showWeek(idx) {
+  document.querySelectorAll(".week-container").forEach(el => el.classList.remove("active"));
+  document.getElementById("week-" + idx).classList.add("active");
+  currentWeek = idx;
+  updateNav();
+  window.scrollTo(0, 0);
+}
+
+function prevWeek() {
+  if (currentWeek > 0) showWeek(currentWeek - 1);
+}
+
+function nextWeek() {
+  if (currentWeek < weeks.length - 1) showWeek(currentWeek + 1);
+}
+
+// Touch swipe support
+let touchStartX = 0;
+let touchEndX = 0;
+
+document.addEventListener('touchstart', e => {
+  touchStartX = e.changedTouches[0].screenX;
+});
+
+document.addEventListener('touchend', e => {
+  touchEndX = e.changedTouches[0].screenX;
+  const diff = touchStartX - touchEndX;
+  if (Math.abs(diff) > 60) {
+    if (diff > 0) nextWeek();
+    else prevWeek();
+  }
+});
+
+// Init
+renderWeeks();
+updateNav();
+</script>
+</body>
+</html>
