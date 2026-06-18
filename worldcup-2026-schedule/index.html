@@ -67,6 +67,181 @@ body {
 .dot-early { background: #888; }
 .dot-fish { background: #ccc; }
 
+/* Filter */
+.filter-bar {
+  padding: 12px 20px;
+  border-bottom: 1px solid #eee;
+  position: relative;
+}
+
+.filter-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 14px;
+  font-size: 13px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  color: #1a1a1a;
+  font-weight: 500;
+}
+
+.filter-btn .arrow {
+  font-size: 10px;
+  color: #999;
+  transition: transform 0.2s;
+}
+
+.filter-btn.open .arrow {
+  transform: rotate(180deg);
+}
+
+.filter-dropdown {
+  display: none;
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  top: 100%;
+  background: #fff;
+  border: 1px solid #eee;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  z-index: 100;
+  max-height: 380px;
+  overflow: hidden;
+  flex-direction: column;
+}
+
+.filter-dropdown.show {
+  display: flex;
+}
+
+.filter-search {
+  padding: 10px 14px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.filter-search input {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #eee;
+  border-radius: 6px;
+  font-size: 13px;
+  outline: none;
+  background: #f9f9f9;
+}
+
+.filter-search input:focus {
+  border-color: #ccc;
+  background: #fff;
+}
+
+.filter-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 0;
+}
+
+.filter-item {
+  display: flex;
+  align-items: center;
+  padding: 10px 14px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.filter-item:active {
+  background: #f9f9f9;
+}
+
+.filter-item.select-all {
+  border-bottom: 1px solid #f0f0f0;
+  font-weight: 600;
+}
+
+.filter-checkbox {
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid #ccc;
+  border-radius: 4px;
+  margin-right: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.15s;
+}
+
+.filter-item.checked .filter-checkbox {
+  background: #1a1a1a;
+  border-color: #1a1a1a;
+}
+
+.filter-item.checked .filter-checkbox::after {
+  content: "";
+  display: block;
+  width: 5px;
+  height: 9px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  margin-top: -1px;
+}
+
+.filter-count {
+  font-size: 11px;
+  color: #999;
+  margin-left: auto;
+  padding-left: 8px;
+}
+
+.filter-footer {
+  display: flex;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.filter-footer-btn {
+  flex: 1;
+  padding: 9px 0;
+  font-size: 13px;
+  font-weight: 500;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: center;
+}
+
+.btn-search {
+  background: #1a1a1a;
+  color: #fff;
+}
+
+.btn-search:active {
+  background: #333;
+}
+
+.btn-clear {
+  background: #f0f0f0;
+  color: #666;
+}
+
+.btn-clear:active {
+  background: #e0e0e0;
+}
+
+/* Content area */
+.content-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Paged mode */
 .week-container {
   flex: 1;
   display: none;
@@ -79,12 +254,40 @@ body {
   display: flex;
 }
 
+/* Scroll mode (filtered) */
+.scroll-container {
+  display: none;
+  flex-direction: column;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.scroll-container.active {
+  display: flex;
+}
+
 .week-title {
   font-size: 13px;
   color: #999;
   margin-bottom: 16px;
   text-align: center;
   font-weight: 500;
+}
+
+.week-divider {
+  font-size: 12px;
+  color: #bbb;
+  text-align: center;
+  padding: 16px 0 12px;
+  font-weight: 500;
+  border-top: 1px solid #f0f0f0;
+  margin-top: 8px;
+}
+
+.week-divider:first-child {
+  border-top: none;
+  margin-top: 0;
+  padding-top: 0;
 }
 
 .day-section {
@@ -164,6 +367,10 @@ body {
   align-items: center;
 }
 
+.footer.hidden {
+  display: none;
+}
+
 .page-btn {
   padding: 10px 20px;
   font-size: 13px;
@@ -190,13 +397,14 @@ body {
   color: #999;
 }
 
-.empty-day {
-  font-size: 13px;
-  color: #ccc;
+.no-matches {
   text-align: center;
-  padding: 20px 0;
+  padding: 60px 20px;
+  color: #ccc;
+  font-size: 13px;
 }
 
+/* Info page */
 .info-page {
   display: flex;
   flex-direction: column;
@@ -256,16 +464,32 @@ body {
   <div class="legend-item"><div class="legend-dot dot-fish"></div>🐟 摸鱼场</div>
 </div>
 
-<div id="weeks-wrapper"></div>
+<div class="filter-bar">
+  <button class="filter-btn" id="filter-btn" onclick="toggleDropdown()">
+    <span id="filter-label">筛选球队：全部</span>
+    <span class="arrow">▼</span>
+  </button>
+  <div class="filter-dropdown" id="filter-dropdown">
+    <div class="filter-search">
+      <input type="text" id="filter-search-input" placeholder="输入国家名搜索…" oninput="onSearchInput()">
+    </div>
+    <div class="filter-list" id="filter-list"></div>
+    <div class="filter-footer">
+      <button class="filter-footer-btn btn-search" onclick="applyFilter()">搜索</button>
+      <button class="filter-footer-btn btn-clear" onclick="clearAll()">清空</button>
+    </div>
+  </div>
+</div>
 
-<div class="footer">
+<div class="content-wrapper" id="content-wrapper"></div>
+
+<div class="footer" id="footer">
   <button class="page-btn" id="prev-btn" onclick="prevWeek()">← 上一周</button>
   <span class="page-indicator" id="page-indicator"></span>
   <button class="page-btn" id="next-btn" onclick="nextWeek()">下一周 →</button>
 </div>
 
 <script>
-// All group stage matches with Beijing time
 const matches = [
   // A组
   { date: "2026-06-12", time: "03:00", home: "🇿🇦 南非", away: "🇲🇽 墨西哥", group: "A组", badge: "开幕战" },
@@ -353,14 +577,14 @@ const matches = [
   { date: "2026-06-28", time: "05:00", home: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 英格兰", away: "🇵🇦 巴拿马", group: "L组" },
 ];
 
-// Classify matches
+// Classify
 function classify(time) {
   const h = parseInt(time.split(":")[0]);
   const m = parseInt(time.split(":")[1]);
   const totalMin = h * 60 + m;
-  if (totalMin >= 0 && totalMin < 360) return "night";    // 00:00 - 05:59
-  if (totalMin >= 360 && totalMin < 510) return "early";  // 06:00 - 08:29
-  return "fish"; // 08:30+
+  if (totalMin >= 0 && totalMin < 360) return "night";
+  if (totalMin >= 360 && totalMin < 510) return "early";
+  return "fish";
 }
 
 function getTagLabel(type) {
@@ -375,10 +599,7 @@ function getTagClass(type) {
   return "tag-fish";
 }
 
-// Group matches by week
-// Week 1: Jun 12 (Thu) - Jun 15 (Sun)
-// Week 2: Jun 16 (Mon) - Jun 22 (Sun)
-// Week 3: Jun 23 (Mon) - Jun 29 (Sun)
+// Weeks
 const weeks = [
   { label: "第1周 · 6月12日 - 6月15日", start: "2026-06-12", end: "2026-06-15" },
   { label: "第2周 · 6月16日 - 6月22日", start: "2026-06-16", end: "2026-06-22" },
@@ -388,10 +609,12 @@ const weeks = [
 
 const dayNames = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
 
-function getMatchesForWeek(weekIdx) {
-  const week = weeks[weekIdx];
-  return matches.filter(m => m.date >= week.start && m.date <= week.end)
-    .sort((a, b) => a.date === b.date ? a.time.localeCompare(b.time) : a.date.localeCompare(b.date));
+function formatDateHeader(dateStr) {
+  const d = new Date(dateStr + "T00:00:00+08:00");
+  const month = d.getMonth() + 1;
+  const day = d.getDate();
+  const dayName = dayNames[d.getDay()];
+  return `${month}月${day}日 ${dayName}`;
 }
 
 function groupByDate(matchList) {
@@ -403,16 +626,44 @@ function groupByDate(matchList) {
   return groups;
 }
 
-function formatDateHeader(dateStr) {
-  const d = new Date(dateStr + "T00:00:00+08:00");
-  const month = d.getMonth() + 1;
-  const day = d.getDate();
-  const dayName = dayNames[d.getDay()];
-  return `${month}月${day}日 ${dayName}`;
+// Team data
+let allTeams = [];
+let selectedTeams = new Set();
+let isFiltered = false; // true = not "all" mode
+
+function extractTeamName(teamStr) {
+  return teamStr.replace(/^[\p{So}\p{Cn}\uFE0F\u200D\uDB40-\uDBFF\uDC00-\uDFFF]+ ?/u, "").trim();
 }
 
-function renderWeeks() {
-  const wrapper = document.getElementById("weeks-wrapper");
+function getAllTeams() {
+  const teamSet = new Set();
+  matches.forEach(m => { teamSet.add(m.home); teamSet.add(m.away); });
+  return Array.from(teamSet).sort((a, b) => extractTeamName(a).localeCompare(extractTeamName(b), 'zh'));
+}
+
+function matchPassesFilter(m) {
+  if (!isFiltered) return true;
+  return selectedTeams.has(m.home) || selectedTeams.has(m.away);
+}
+
+// Render match card HTML
+function renderMatchCard(m) {
+  const type = classify(m.time);
+  return `
+    <div class="match-card">
+      <div class="match-time ${type}">${m.time}</div>
+      <div class="match-tag ${getTagClass(type)}">${getTagLabel(type)}</div>
+      <div class="match-teams">${m.home} vs ${m.away}${m.badge ? `<span class="match-badge">${m.badge}</span>` : ""}</div>
+      <div class="match-group">${m.group}</div>
+    </div>
+  `;
+}
+
+// ===== PAGED MODE (全部 / no filter) =====
+let currentWeek = 0;
+
+function renderPagedMode() {
+  const wrapper = document.getElementById("content-wrapper");
   wrapper.innerHTML = "";
 
   weeks.forEach((week, idx) => {
@@ -420,29 +671,13 @@ function renderWeeks() {
     container.className = "week-container" + (idx === 0 ? " active" : "");
     container.id = "week-" + idx;
 
-    // Info page
     if (week.type === "info") {
       container.innerHTML = `
         <div class="week-title">${week.label}</div>
         <div class="info-page">
-          <div class="info-block">
-            <div class="info-icon">🌙</div>
-            <div class="info-label">熬夜场</div>
-            <div class="info-desc">北京时间 00:00 – 05:59</div>
-            <div class="info-note">半夜到凌晨，纯靠意志力撑着看完</div>
-          </div>
-          <div class="info-block">
-            <div class="info-icon">⏰</div>
-            <div class="info-label">早起场</div>
-            <div class="info-desc">北京时间 06:00 – 08:29</div>
-            <div class="info-note">闹钟调早，睁开眼就是比赛</div>
-          </div>
-          <div class="info-block">
-            <div class="info-icon">🐟</div>
-            <div class="info-label">摸鱼场</div>
-            <div class="info-desc">北京时间 08:30 及以后</div>
-            <div class="info-note">上班时间，打开手机假装在回消息</div>
-          </div>
+          <div class="info-block"><div class="info-icon">🌙</div><div class="info-label">熬夜场</div><div class="info-desc">北京时间 00:00 – 05:59</div><div class="info-note">半夜到凌晨，纯靠意志力撑着看完</div></div>
+          <div class="info-block"><div class="info-icon">⏰</div><div class="info-label">早起场</div><div class="info-desc">北京时间 06:00 – 08:29</div><div class="info-note">闹钟调早，睁开眼就是比赛</div></div>
+          <div class="info-block"><div class="info-icon">🐟</div><div class="info-label">摸鱼场</div><div class="info-desc">北京时间 08:30 及以后</div><div class="info-note">上班时间，打开手机假装在回消息</div></div>
           <div class="info-footer">⚽ 祝你熬夜不猝死，早起不迟到，摸鱼不被抓。</div>
         </div>
       `;
@@ -450,38 +685,65 @@ function renderWeeks() {
       return;
     }
 
+    const weekMatches = matches.filter(m => m.date >= week.start && m.date <= week.end)
+      .sort((a, b) => a.date === b.date ? a.time.localeCompare(b.time) : a.date.localeCompare(b.date));
+
     let html = `<div class="week-title">${week.label}</div>`;
-
-    const weekMatches = getMatchesForWeek(idx);
     const byDate = groupByDate(weekMatches);
-    const dates = Object.keys(byDate).sort();
-
-    dates.forEach(date => {
-      html += `<div class="day-section">`;
-      html += `<div class="day-header">${formatDateHeader(date)}</div>`;
-
-      byDate[date].forEach(m => {
-        const type = classify(m.time);
-        html += `
-          <div class="match-card">
-            <div class="match-time ${type}">${m.time}</div>
-            <div class="match-tag ${getTagClass(type)}">${getTagLabel(type)}</div>
-            <div class="match-teams">${m.home} vs ${m.away}${m.badge ? `<span class="match-badge">${m.badge}</span>` : ""}</div>
-            <div class="match-group">${m.group}</div>
-          </div>
-        `;
-      });
-
+    Object.keys(byDate).sort().forEach(date => {
+      html += `<div class="day-section"><div class="day-header">${formatDateHeader(date)}</div>`;
+      byDate[date].forEach(m => { html += renderMatchCard(m); });
       html += `</div>`;
     });
 
     container.innerHTML = html;
     wrapper.appendChild(container);
   });
+
+  document.getElementById("footer").classList.remove("hidden");
+  currentWeek = 0;
+  updateNav();
 }
 
-let currentWeek = 0;
+// ===== SCROLL MODE (filtered) =====
+function renderScrollMode() {
+  const wrapper = document.getElementById("content-wrapper");
+  wrapper.innerHTML = "";
 
+  const container = document.createElement("div");
+  container.className = "scroll-container active";
+
+  const filtered = matches.filter(matchPassesFilter)
+    .sort((a, b) => a.date === b.date ? a.time.localeCompare(b.time) : a.date.localeCompare(b.date));
+
+  if (filtered.length === 0) {
+    container.innerHTML = `<div class="no-matches">没有找到相关球队的比赛</div>`;
+    wrapper.appendChild(container);
+    document.getElementById("footer").classList.add("hidden");
+    return;
+  }
+
+  let html = "";
+  // Group by week then by date
+  weeks.filter(w => !w.type).forEach((week, wIdx) => {
+    const weekMatches = filtered.filter(m => m.date >= week.start && m.date <= week.end);
+    if (weekMatches.length === 0) return;
+
+    html += `<div class="week-divider">${week.label}</div>`;
+    const byDate = groupByDate(weekMatches);
+    Object.keys(byDate).sort().forEach(date => {
+      html += `<div class="day-section"><div class="day-header">${formatDateHeader(date)}</div>`;
+      byDate[date].forEach(m => { html += renderMatchCard(m); });
+      html += `</div>`;
+    });
+  });
+
+  container.innerHTML = html;
+  wrapper.appendChild(container);
+  document.getElementById("footer").classList.add("hidden");
+}
+
+// ===== NAV =====
 function updateNav() {
   document.getElementById("prev-btn").disabled = currentWeek === 0;
   document.getElementById("next-btn").disabled = currentWeek === weeks.length - 1;
@@ -490,40 +752,144 @@ function updateNav() {
 
 function showWeek(idx) {
   document.querySelectorAll(".week-container").forEach(el => el.classList.remove("active"));
-  document.getElementById("week-" + idx).classList.add("active");
+  const el = document.getElementById("week-" + idx);
+  if (el) el.classList.add("active");
   currentWeek = idx;
   updateNav();
   window.scrollTo(0, 0);
 }
 
-function prevWeek() {
-  if (currentWeek > 0) showWeek(currentWeek - 1);
-}
+function prevWeek() { if (currentWeek > 0) showWeek(currentWeek - 1); }
+function nextWeek() { if (currentWeek < weeks.length - 1) showWeek(currentWeek + 1); }
 
-function nextWeek() {
-  if (currentWeek < weeks.length - 1) showWeek(currentWeek + 1);
-}
-
-// Touch swipe support
+// Touch swipe (only in paged mode)
 let touchStartX = 0;
-let touchEndX = 0;
-
-document.addEventListener('touchstart', e => {
-  touchStartX = e.changedTouches[0].screenX;
+document.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; });
+document.addEventListener('touchend', e => {
+  if (isFiltered) return;
+  const diff = touchStartX - e.changedTouches[0].screenX;
+  if (Math.abs(diff) > 60) { diff > 0 ? nextWeek() : prevWeek(); }
 });
 
-document.addEventListener('touchend', e => {
-  touchEndX = e.changedTouches[0].screenX;
-  const diff = touchStartX - touchEndX;
-  if (Math.abs(diff) > 60) {
-    if (diff > 0) nextWeek();
-    else prevWeek();
+// ===== FILTER UI =====
+function renderDropdownList() {
+  const input = document.getElementById("filter-search-input");
+  const keyword = (input ? input.value : "").trim().toLowerCase();
+  const list = document.getElementById("filter-list");
+
+  let html = "";
+  // "全选" option
+  const allChecked = !isFiltered ? " checked" : (selectedTeams.size === allTeams.length ? " checked" : "");
+  html += `<div class="filter-item select-all${allChecked}" onclick="toggleSelectAll()"><div class="filter-checkbox"></div><span>全选</span></div>`;
+
+  const visibleTeams = keyword
+    ? allTeams.filter(t => extractTeamName(t).toLowerCase().includes(keyword))
+    : allTeams;
+
+  visibleTeams.forEach(team => {
+    const checked = selectedTeams.has(team) ? " checked" : "";
+    const count = matches.filter(m => m.home === team || m.away === team).length;
+    const safeName = team.replace(/'/g, "\\'");
+    html += `<div class="filter-item${checked}" onclick="toggleTeam('${safeName}')"><div class="filter-checkbox"></div><span>${team}</span><span class="filter-count">${count}场</span></div>`;
+  });
+
+  if (visibleTeams.length === 0) {
+    html += `<div style="text-align:center;padding:20px;color:#ccc;font-size:13px;">没有找到"${keyword}"</div>`;
+  }
+
+  list.innerHTML = html;
+}
+
+function toggleDropdown() {
+  const btn = document.getElementById("filter-btn");
+  const dropdown = document.getElementById("filter-dropdown");
+  if (dropdown.classList.contains("show")) {
+    dropdown.classList.remove("show");
+    btn.classList.remove("open");
+  } else {
+    dropdown.classList.add("show");
+    btn.classList.add("open");
+    renderDropdownList();
+    document.getElementById("filter-search-input").value = "";
+    document.getElementById("filter-search-input").focus();
+  }
+}
+
+function onSearchInput() {
+  renderDropdownList();
+}
+
+function toggleTeam(team) {
+  event && event.stopPropagation();
+  if (selectedTeams.has(team)) {
+    selectedTeams.delete(team);
+  } else {
+    selectedTeams.add(team);
+  }
+  renderDropdownList();
+}
+
+function toggleSelectAll() {
+  event && event.stopPropagation();
+  if (selectedTeams.size === allTeams.length) {
+    selectedTeams.clear();
+  } else {
+    allTeams.forEach(t => selectedTeams.add(t));
+  }
+  renderDropdownList();
+}
+
+function applyFilter() {
+  // Determine mode
+  if (selectedTeams.size === 0 || selectedTeams.size === allTeams.length) {
+    isFiltered = false;
+    renderPagedMode();
+  } else {
+    isFiltered = true;
+    renderScrollMode();
+  }
+  updateFilterLabel();
+  // Close dropdown
+  document.getElementById("filter-dropdown").classList.remove("show");
+  document.getElementById("filter-btn").classList.remove("open");
+}
+
+function clearAll() {
+  selectedTeams.clear();
+  isFiltered = false;
+  renderDropdownList();
+  updateFilterLabel();
+  renderPagedMode();
+  // Close dropdown
+  document.getElementById("filter-dropdown").classList.remove("show");
+  document.getElementById("filter-btn").classList.remove("open");
+}
+
+function updateFilterLabel() {
+  const label = document.getElementById("filter-label");
+  if (!isFiltered || selectedTeams.size === 0) {
+    label.textContent = "筛选球队：全部";
+  } else if (selectedTeams.size <= 2) {
+    const names = Array.from(selectedTeams).map(t => extractTeamName(t));
+    label.textContent = names.join("、");
+  } else {
+    label.textContent = `已选 ${selectedTeams.size} 支球队`;
+  }
+}
+
+// Close dropdown on outside click
+document.addEventListener('click', e => {
+  const filterBar = document.querySelector('.filter-bar');
+  const dropdown = document.getElementById('filter-dropdown');
+  if (!filterBar.contains(e.target) && !dropdown.contains(e.target)) {
+    dropdown.classList.remove('show');
+    document.getElementById('filter-btn').classList.remove('open');
   }
 });
 
 // Init
-renderWeeks();
-updateNav();
+allTeams = getAllTeams();
+renderPagedMode();
 </script>
 </body>
 </html>
